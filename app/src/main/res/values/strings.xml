@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CareSync</string>
+    <string name="google">Continue with Google</string>
+    <string name="start">Let\'s get started!</string>
+    <string name="terms">By continuing, You agree to our terms and conditions.</string>
+    <string name="nxt">Next</string>
+    <string name="full_name">Enter Patient\'s Full name</string>
+    <string name="phone">Enter Phone number</string>
+    <string name="Password">Enter Password</string>
+    <string name="confirm">Confirm Password</string>
+    <string name="otp">"Enter the 6 digit OTP sent to + 91 "</string>
+    <string name="code">Didn\'t receive the code? Resend</string>
+    <string name="pro">Please Complete your Profile.</string>
+    <string name="ensure">Please ensure that the details you provide are correct</string>
+    <string name="co">Verification code</string>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1097906647961",
+    "project_id": "caresync7-d28da",
+    "storage_bucket": "caresync7-d28da.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1097906647961:android:0a86a2ee929523c898d908",
+        "android_client_info": {
+          "package_name": "com.example.caresync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDP82v42LJwvQ0TGgjFJWWpfrnT3_3mauM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
