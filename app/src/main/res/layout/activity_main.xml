@@ -1,72 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
     tools:context=".MainActivity">
+
+    <!-- Logo -->
     <ImageView
+        android:id="@+id/logo"
         android:layout_width="@dimen/_150sdp"
         android:layout_height="@dimen/_150sdp"
-        android:id="@+id/logo"
         android:layout_marginTop="@dimen/_20sdp"
-        android:layout_marginLeft="@dimen/_30sdp"
-        android:src="@drawable/caresync"
-        />
+        android:layout_marginStart="@dimen/_30sdp"
+        android:src="@drawable/caresync" />
 
+    <!-- Illustration -->
     <ImageView
+        android:id="@+id/view"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/_200sdp"
-        android:id="@+id/view"
-        android:src="@drawable/logo2"
         android:layout_below="@id/logo"
-        />
+        android:layout_centerHorizontal="true"
+        android:src="@drawable/logo2" />
+
+    <!-- Bottom Container -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/view"
         android:background="@color/blue"
-        >
+        android:paddingBottom="@dimen/_20sdp">
+
+        <!-- Heading -->
         <TextView
+            android:id="@+id/start"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/_20sdp"
-            android:textColor="@color/white"
-            android:fontFamily="@font/poppins_bold"
-            android:textSize="25sp"
-            android:id="@+id/start"
             android:text="@string/start"
-            />
+            android:textColor="@color/white"
+            android:textSize="25sp"
+            android:fontFamily="@font/poppins_bold" />
+
+        <!-- Google Button -->
         <Button
+            android:id="@+id/google"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/google"
-            android:padding="@dimen/_10sdp"
+            android:layout_below="@id/start"
+            android:layout_marginStart="@dimen/_30sdp"
+            android:layout_marginEnd="@dimen/_30sdp"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:padding="@dimen/_12sdp"
             android:text="@string/google"
             android:textSize="15sp"
-            android:layout_below="@id/start"
+            android:textAllCaps="false"
             android:fontFamily="@font/poppins_bold"
             android:textColor="@color/blue"
             android:drawablePadding="@dimen/_10sdp"
-            android:drawableLeft="@drawable/google"
-            android:layout_marginRight="@dimen/_30sdp"
-            android:layout_marginLeft="@dimen/_30sdp"
-            android:layout_centerVertical="true"
-            android:background="@drawable/button"
-            />
+            android:drawableStart="@drawable/google"
+            android:background="@drawable/button" />
+
+        <!-- ProgressBar (NEW) -->
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/google"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:visibility="gone" />
+
+        <!-- Terms Text -->
         <TextView
+            android:id="@+id/con"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/_30sdp"
+            android:layout_below="@id/progressBar"
+            android:layout_marginStart="@dimen/_30sdp"
             android:layout_marginTop="@dimen/_10sdp"
-            android:textColor="@color/white"
-            android:fontFamily="@font/poppins_regular"
-            android:textSize="15sp"
-            android:layout_below="@id/google"
-            android:id="@+id/con"
             android:text="@string/terms"
-            />
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:fontFamily="@font/poppins_regular" />
+
     </RelativeLayout>
+
 </RelativeLayout>

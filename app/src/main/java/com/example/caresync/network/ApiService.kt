@@ -1,19 +1,21 @@
 package com.example.caresync.network
 
-import com.example.caresync.model.ProfileRequest
-import retrofit2.Call
-import retrofit2.http.Body
-import retrofit2.http.Header
-import retrofit2.http.POST
+import com.example.caresync.model.UserResponse
+import retrofit2.Response
+import retrofit2.http.*
 
 interface ApiService {
 
     @POST("auth/google")
-    fun googleLogin(@Body body: Map<String, String>): Call<AuthResponse>
+    suspend fun googleLogin(
+        @Body body: Map<String, String>
+    ): Response<AuthResponse>
 
-    @POST("auth/complete-profile")
-    fun completeProfile(
-        @Header("Authorization") token: String,
-        @Body body: ProfileRequest
-    ): Call<Void>
+    @GET("auth/me")
+    suspend fun getMe(): Response<UserResponse>
+
+    @PUT("auth/update-profile")
+    suspend fun updateProfile(
+        @Body body: Map<String, String>
+    ): Response<UserResponse>
 }

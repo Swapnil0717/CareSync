@@ -2,122 +2,134 @@ package com.example.caresync
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
+import android.util.Log
+import android.view.View
+import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModelProvider
 import com.example.caresync.network.ApiClient
-import com.example.caresync.network.AuthResponse
+import com.example.caresync.repository.AuthRepository
 import com.example.caresync.utils.TokenManager
+import com.example.caresync.viewmodel.AuthViewModel
+import com.example.caresync.viewmodel.ViewModelFactory
 import com.google.android.gms.auth.api.signin.*
 import com.google.android.gms.common.api.ApiException
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var googleSignInClient: GoogleSignInClient
     private lateinit var tokenManager: TokenManager
+    private lateinit var viewModel: AuthViewModel
+
+    private lateinit var googleBtn: Button
+    private lateinit var progressBar: ProgressBar
 
     companion object {
-        const val RC_SIGN_IN = 1001
+        private const val TAG = "AUTH_DEBUG"
+    }
+
+    private val launcher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+
+        if (result.resultCode == RESULT_OK) {
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+
+            try {
+                val account = task.getResult(ApiException::class.java)
+                account.idToken?.let {
+                    viewModel.googleLogin(it)
+                } ?: showError("Token Error")
+
+            } catch (e: ApiException) {
+                Log.e(TAG, "Google Sign-In Error", e)
+                showError("Google Sign-In Failed")
+            }
+
+        } else {
+            showError("Sign-In Cancelled")
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
         tokenManager = TokenManager(this)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        // ✅ If already logged in → go to Profile (first-time flow)
+        if (!tokenManager.getToken().isNullOrEmpty()) {
+            startActivity(Intent(this, Profile::class.java))
+            finish()
+            return
         }
 
-        // 🔥 GOOGLE CONFIG
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestIdToken("55102257680-is7jr9edj5271l0mkqd159f6tcist8fp.apps.googleusercontent.com") //  PUT YOUR CLIENT ID HERE
-            .build()
+        googleBtn = findViewById(R.id.google)
+        progressBar = findViewById(R.id.progressBar)
 
-        googleSignInClient = GoogleSignIn.getClient(this, gso)
+        val api = ApiClient.getClient(tokenManager)
+        val repository = AuthRepository(api)
 
-        val continuebtn = findViewById<Button>(R.id.google)
+        viewModel = ViewModelProvider(
+            this,
+            ViewModelFactory(repository)
+        )[AuthViewModel::class.java]
 
-        continuebtn.setOnClickListener {
-            signInWithGoogle()
+        setupGoogleSignIn()
+        observeViewModel()
+
+        googleBtn.setOnClickListener {
+            startGoogleSignIn()
         }
     }
 
-    // 🔹 Start Google Sign-In
-    private fun signInWithGoogle() {
-        val signInIntent = googleSignInClient.signInIntent
-        startActivityForResult(signInIntent, RC_SIGN_IN)
-    }
+    private fun observeViewModel() {
 
-    // 🔹 Handle Result
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+        viewModel.loading.observe(this) {
+            setLoading(it)
+        }
 
-        if (requestCode == RC_SIGN_IN) {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
+        viewModel.loginResult.observe(this) { response ->
 
-            try {
-                val account = task.getResult(ApiException::class.java)
+            if (response != null && response.isSuccessful && response.body() != null) {
 
-                val idToken = account.idToken
+                val token = response.body()!!.accessToken
+                tokenManager.saveToken(token)
 
-                if (idToken != null) {
-                    sendTokenToBackend(idToken)
-                } else {
-                    Toast.makeText(this, "Token is null", Toast.LENGTH_SHORT).show()
-                }
+                navigateToProfile()
 
-            } catch (e: Exception) {
-                Toast.makeText(this, "Google Sign-In Failed", Toast.LENGTH_SHORT).show()
+            } else {
+                showError("Login failed")
             }
         }
     }
 
-    // 🔥 SEND TOKEN TO BACKEND
-    private fun sendTokenToBackend(idToken: String) {
+    private fun setupGoogleSignIn() {
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestIdToken(Constants.GOOGLE_CLIENT_ID)
+            .build()
 
-        val body = mapOf("idToken" to idToken)
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
+    }
 
-        ApiClient.apiService.googleLogin(body)
-            .enqueue(object : Callback<AuthResponse> {
+    private fun startGoogleSignIn() {
+        launcher.launch(googleSignInClient.signInIntent)
+    }
 
-                override fun onResponse(
-                    call: Call<AuthResponse>,
-                    response: Response<AuthResponse>
-                ) {
-                    if (response.isSuccessful) {
+    private fun navigateToProfile() {
+        Toast.makeText(this, "Login Successful ✅", Toast.LENGTH_SHORT).show()
+        startActivity(Intent(this, Profile::class.java))
+        finish()
+    }
 
-                        val token = response.body()?.accessToken
+    private fun setLoading(isLoading: Boolean) {
+        googleBtn.isEnabled = !isLoading
+        progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+    }
 
-                        if (token != null) {
-                            tokenManager.saveToken(token)
-
-                            Toast.makeText(this@MainActivity, "Login Success", Toast.LENGTH_SHORT).show()
-
-                            // 🚀 GO TO NEXT SCREEN
-                            startActivity(Intent(this@MainActivity, Profile::class.java))
-                            finish()
-                        }
-
-                    } else {
-                        Toast.makeText(this@MainActivity, "Backend Error", Toast.LENGTH_SHORT).show()
-                    }
-                }
-
-                override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
-                    Toast.makeText(this@MainActivity, "Server Error", Toast.LENGTH_SHORT).show()
-                }
-            })
+    private fun showError(msg: String) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
 }

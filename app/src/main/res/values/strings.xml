@@ -13,4 +13,7 @@
     <string name="pro">Please Complete your Profile.</string>
     <string name="ensure">Please ensure that the details you provide are correct</string>
     <string name="co">Verification code</string>
+    <string name="loc">Location</string>
+    <string name="search">Search For Doctor, Hospital, etc</string>
+    <string name="view">View Appointments\n</string>
 </resources>

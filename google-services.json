@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "744912598087",
+    "project_id": "caresync07",
+    "storage_bucket": "caresync07.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:744912598087:android:1ca91cd4921f1256072d62",
+        "android_client_info": {
+          "package_name": "com.example.caresync"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "744912598087-prfaesp6v2bopqcv3ecbu2tru8npf9m1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.caresync",
+            "certificate_hash": "1be901541f2c6bdb183450273bab21589bad25ca"
+          }
+        },
+        {
+          "client_id": "744912598087-f57acgau392qvdvah9j2hb28rguf2kgb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCte2PEIjPZezJybxT2q7FTw0I_7N96518"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "744912598087-f57acgau392qvdvah9j2hb28rguf2kgb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
